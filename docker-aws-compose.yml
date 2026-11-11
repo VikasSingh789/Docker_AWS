@@ -1,0 +1,46 @@
+services:
+  service-registry:
+    image: dockerawsvs/service-registry:latest
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx256m"
+    build: ./service-registry
+    container_name: service-registry
+    ports:
+      - "8761:8761"
+    networks:
+      - docker_aws
+  api-gateway:
+    image: dockerawsvs/api-gateway:latest
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx256m"
+    build: ./api-gateway
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      - service-registry
+    networks:
+      - docker_aws
+  machine-service:
+    image: dockerawsvs/machine-service:latest
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx256m"
+    build: ./machine-service
+    container_name: machine-service
+    depends_on:
+      - service-registry
+    networks:
+      - docker_aws
+  report-service:
+    image: dockerawsvs/report-service:latest
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx256m"
+    build: ./report-service
+    container_name: report-service
+    depends_on:
+      - service-registry
+    networks:
+      - docker_aws
+networks:
+  docker_aws:
+    external: true
